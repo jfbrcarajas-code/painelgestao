@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="theme-color" content="#28334A"/>
+  <title>Painel Gestor — Abastecimento JF Brasil</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root{
+      --azul:#28334A;--azul-mid:#3d4f6e;--azul-light:#e8ecf2;
+      --amarelo:#FECB00;--branco:#fff;--cinza-bg:#f5f6f8;
+      --cinza-borda:#e2e5ea;--cinza-borda2:#d0d4db;
+      --texto:#1a2130;--texto-sec:#5a6478;--texto-ter:#8e97a8;
+      --verde:#16a34a;--verde-bg:#f0fdf4;
+      --vermelho:#dc2626;--vermelho-bg:#fef2f2;
+      --azul-info:#2563eb;--azul-info-bg:#eff6ff;
+      --radius:10px;--radius-lg:14px;--shadow:0 1px 3px rgba(0,0,0,.08);
+    }
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+    body{font-family:'IBM Plex Sans',system-ui,sans-serif;background:var(--cinza-bg);color:var(--texto);font-size:15px;line-height:1.5;min-height:100vh}
+    .topbar{background:var(--azul);color:#fff;padding:0 1.5rem;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+    .topbar-left{display:flex;align-items:center;gap:10px}
+    .topbar-logo{width:32px;height:32px;background:var(--amarelo);border-radius:8px;display:flex;align-items:center;justify-content:center}
+    .topbar-logo i{font-size:18px;color:var(--azul)}
+    .topbar-title{font-size:15px;font-weight:600}
+    .topbar-sub{font-size:11px;color:rgba(255,255,255,.6)}
+    .container{max-width:1100px;margin:0 auto;padding:1.25rem 1rem}
+    .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.25rem}
+    @media(max-width:640px){.stats-grid{grid-template-columns:repeat(2,1fr)}}
+    .stat-card{background:var(--azul);border-radius:var(--radius);padding:.85rem 1.1rem}
+    .stat-card.yellow{background:var(--amarelo)}
+    .stat-card.white{background:#fff;border:1px solid var(--cinza-borda)}
+    .stat-label{font-size:11px;color:rgba(255,255,255,.65);margin-bottom:3px}
+    .stat-card.white .stat-label{color:var(--texto-ter)}
+    .stat-card.yellow .stat-label{color:rgba(40,51,74,.6)}
+    .stat-value{font-size:22px;font-weight:600;color:#fff}
+    .stat-card.white .stat-value{color:var(--azul)}
+    .stat-card.yellow .stat-value{color:var(--azul)}
+    .card{background:#fff;border:1px solid var(--cinza-borda);border-radius:var(--radius-lg);padding:1.125rem;margin-bottom:1rem;box-shadow:var(--shadow)}
+    .card-title{font-size:11px;font-weight:600;color:var(--texto-sec);text-transform:uppercase;letter-spacing:.06em;margin-bottom:1rem;display:flex;align-items:center;gap:6px}
+    .card-title i{font-size:14px;color:var(--azul)}
+    .filtros{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:1rem}
+    .filtro-field{display:flex;flex-direction:column;gap:4px}
+    .filtro-label{font-size:12px;font-weight:500;color:var(--texto-sec)}
+    input,select{font-family:'IBM Plex Sans',sans-serif;font-size:14px;height:38px;padding:6px 10px;border-radius:var(--radius);border:1px solid var(--cinza-borda2);background:#fff;color:var(--texto);outline:none;appearance:none;-webkit-appearance:none}
+    input:focus,select:focus{border-color:var(--azul);box-shadow:0 0 0 3px rgba(40,51,74,.1)}
+    select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%235a6478' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:28px}
+    .btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;font-family:'IBM Plex Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer;border-radius:var(--radius);border:1px solid var(--cinza-borda2);background:#fff;color:var(--texto);transition:background .15s;white-space:nowrap;min-height:38px}
+    .btn:hover{background:var(--cinza-bg)}
+    .btn-primary{background:var(--azul);border-color:var(--azul);color:#fff}
+    .btn-primary:hover{background:var(--azul-mid)}
+    .btn-sm{padding:5px 12px;font-size:13px;min-height:32px}
+    .periodo-atalhos{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:.75rem}
+    .per-btn{font-family:'IBM Plex Sans',sans-serif;font-size:12px;padding:5px 12px;border-radius:99px;border:1px solid var(--cinza-borda2);background:#fff;color:var(--texto-sec);cursor:pointer;min-height:32px;transition:background .15s}
+    .per-btn.on{background:var(--azul);border-color:var(--azul);color:#fff;font-weight:500}
+    .tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+    table.tbl{width:100%;border-collapse:collapse;font-size:13px}
+    .tbl th{font-size:11px;font-weight:600;color:var(--texto-ter);text-align:left;padding:9px 10px;border-bottom:1px solid var(--cinza-borda);white-space:nowrap;background:var(--cinza-bg)}
+    .tbl td{padding:9px 10px;border-bottom:1px solid var(--cinza-borda);color:var(--texto);white-space:nowrap}
+    .tbl tr:last-child td{border-bottom:none}
+    .tbl tr:hover td{background:#fafbfc}
+    .badge{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px}
+    .bd{background:#dbeafe;color:#1d4ed8}
+    .bg{background:#fef9c3;color:#854d0e}
+    .be{background:#dcfce7;color:#166534}
+    .empty{text-align:center;padding:3rem 1rem;color:var(--texto-ter);font-size:14px}
+    .loading{text-align:center;padding:2rem;color:var(--texto-ter)}
+    .foto-link{color:var(--verde);cursor:pointer;display:inline-flex;align-items:center;gap:3px;font-size:12px;background:none;border:none;font-family:inherit}
+    .foto-link:hover{text-decoration:underline}
+    .vtabs-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-bottom:1rem}
+    .vtabs{display:flex;gap:0;border:1px solid var(--cinza-borda2);border-radius:var(--radius);overflow:hidden;min-width:max-content}
+    .vtab{flex:1;min-width:80px;padding:8px 14px;font-family:'IBM Plex Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;border:none;background:transparent;color:var(--texto-sec);transition:background .15s;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:48px;justify-content:center}
+    .vtab:not(:last-child){border-right:1px solid var(--cinza-borda2)}
+    .vtab.on{background:var(--azul);color:#fff}
+    .vtab-tag{font-size:14px;font-weight:600}
+    .vtab-placa{font-size:10px;color:var(--texto-ter)}
+    .vtab.on .vtab-placa{color:rgba(255,255,255,.6)}
+    .vtab-count{font-size:10px;background:var(--amarelo);color:var(--azul);border-radius:99px;padding:1px 6px;font-weight:600;display:none}
+    .vtab-count.show{display:inline-block}
+    .resumo-veiculo{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1rem}
+    @media(max-width:640px){.resumo-veiculo{grid-template-columns:repeat(2,1fr)}}
+    .rv-card{background:var(--cinza-bg);border:1px solid var(--cinza-borda);border-radius:var(--radius);padding:.65rem .85rem;text-align:center}
+    .rv-label{font-size:11px;color:var(--texto-ter);margin-bottom:3px}
+    .rv-value{font-size:15px;font-weight:600;color:var(--azul)}
+    .refresh-btn{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--texto-sec);cursor:pointer;background:none;border:none;font-family:inherit;padding:4px 8px;border-radius:var(--radius)}
+    .refresh-btn:hover{background:var(--cinza-bg)}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .spinning{animation:spin .7s linear infinite}
+    .foto-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:9999;align-items:center;justify-content:center}
+    .foto-modal.open{display:flex}
+    .foto-modal-inner{background:#fff;border-radius:var(--radius-lg);padding:1.25rem;max-width:500px;width:90%;position:relative;max-height:90vh;overflow-y:auto}
+    .foto-modal-inner img{width:100%;border-radius:var(--radius);max-height:60vh;object-fit:contain}
+    .foto-close{display:flex;align-items:center;gap:6px;background:var(--cinza-bg);border:1px solid var(--cinza-borda2);border-radius:var(--radius);padding:8px 14px;cursor:pointer;font-size:14px;font-weight:500;width:100%;justify-content:center;margin-bottom:1rem;font-family:inherit}
+    .foto-nome{font-size:12px;color:var(--texto-ter);text-align:center;margin-top:8px}
+    .msg{font-size:13px;padding:10px 14px;border-radius:var(--radius);margin-bottom:1rem;display:none;font-weight:500}
+    .msg.show{display:block}
+    .msg.err{background:var(--vermelho-bg);color:var(--vermelho);border:1px solid #fecaca}
+
+    /* LOGIN */
+    .login-overlay{position:fixed;inset:0;background:var(--azul);z-index:99999;display:flex;align-items:center;justify-content:center;padding:1.5rem}
+    .login-box{background:#fff;border-radius:var(--radius-lg);padding:2rem 1.5rem;width:100%;max-width:380px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+    .login-logo{display:flex;justify-content:center;margin-bottom:1.5rem}
+    .login-logo-inner{width:56px;height:56px;background:var(--amarelo);border-radius:14px;display:flex;align-items:center;justify-content:center}
+    .login-logo-inner i{font-size:28px;color:var(--azul)}
+    .login-title{font-size:18px;font-weight:600;color:var(--azul);text-align:center;margin-bottom:4px}
+    .login-sub{font-size:13px;color:var(--texto-ter);text-align:center;margin-bottom:6px}
+    .login-badge{display:inline-block;background:var(--azul-light);color:var(--azul);font-size:11px;font-weight:600;padding:3px 10px;border-radius:99px;margin-bottom:1.5rem}
+    .login-field{display:flex;flex-direction:column;gap:6px;margin-bottom:1rem}
+    .login-label{font-size:12px;font-weight:500;color:var(--texto-sec)}
+    .login-input-wrap{position:relative}
+    .login-input-wrap input{padding-right:44px}
+    .login-eye{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--texto-ter);padding:4px;display:flex;align-items:center}
+    .login-btn{width:100%;padding:13px;font-family:'IBM Plex Sans',sans-serif;font-size:15px;font-weight:600;cursor:pointer;border-radius:var(--radius);border:none;background:var(--azul);color:#fff;transition:background .15s;min-height:48px}
+    .login-btn:hover{background:var(--azul-mid)}
+    .login-err{font-size:13px;color:var(--vermelho);background:var(--vermelho-bg);border:1px solid #fecaca;border-radius:var(--radius);padding:10px 12px;margin-bottom:1rem;display:none;font-weight:500}
+    .login-err.show{display:block}
+    .login-footer{text-align:center;font-size:11px;color:var(--texto-ter);margin-top:1.25rem}
+    .login-footer strong{color:var(--azul)}
+    .logout-btn{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:var(--radius);padding:6px 12px;color:rgba(255,255,255,.8);cursor:pointer;font-size:13px;font-family:'IBM Plex Sans',sans-serif;transition:background .15s}
+    .logout-btn:hover{background:rgba(255,255,255,.2)}
+  </style>
+</head>
+<body>
+
+
+  <!-- TELA DE LOGIN -->
+  <div class="login-overlay" id="login-overlay">
+    <div class="login-box">
+      <div class="login-logo">
+        <div class="login-logo-inner"><i class="ti ti-chart-bar"></i></div>
+      </div>
+      <div class="login-title">Painel do Gestor</div>
+      <div class="login-sub">JF Brasil · Complexo Carajás</div>
+      <div style="text-align:center;margin-bottom:1.5rem">
+        <span class="login-badge"><i class="ti ti-shield-lock"></i> Acesso restrito</span>
+      </div>
+
+      <div class="login-err" id="login-err">Senha incorreta. Tente novamente.</div>
+
+      <div class="login-field">
+        <label class="login-label" for="login-senha">Senha de acesso</label>
+        <div class="login-input-wrap">
+          <input type="password" id="login-senha" placeholder="Digite a senha" autocomplete="current-password"
+            onkeydown="if(event.key==='Enter')fazerLogin()"/>
+          <button class="login-eye" onclick="toggleSenha()" tabindex="-1" type="button">
+            <i class="ti ti-eye" id="eye-icon"></i>
+          </button>
+        </div>
+      </div>
+
+      <button class="login-btn" onclick="fazerLogin()">
+        <i class="ti ti-lock-open"></i> Acessar painel
+      </button>
+
+      <div class="login-footer">
+        <strong>JF Brasil Engenharia</strong><br>
+        GGES / Geotecnia Operacional
+      </div>
+    </div>
+  </div>
+
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="topbar-logo"><i class="ti ti-chart-bar"></i></div>
+    <div>
+      <div class="topbar-title">Painel do Gestor</div>
+      <div class="topbar-sub">JF Brasil · Controle de Abastecimento</div>
+    </div>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center">
+    <button class="refresh-btn" id="refresh-btn" onclick="carregarDados()" style="color:rgba(255,255,255,.8)">
+      <i class="ti ti-refresh" id="refresh-icon"></i> Atualizar
+    </button>
+    <button class="logout-btn" onclick="fazerLogout()" title="Sair">
+    <i class="ti ti-logout"></i> Sair
+  </button>
+  </div>
+</div>
+
+<div class="container">
+
+  <div id="painel-msg" class="msg"></div>
+
+  <!-- STATS GLOBAIS -->
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-label">Total registros</div><div class="stat-value" id="g-total">—</div></div>
+    <div class="stat-card yellow"><div class="stat-label">Total gasto</div><div class="stat-value" id="g-gasto" style="font-size:17px;padding-top:2px">—</div></div>
+    <div class="stat-card"><div class="stat-label">Total litros</div><div class="stat-value" id="g-litros">—</div></div>
+    <div class="stat-card white"><div class="stat-label">Último registro</div><div class="stat-value" id="g-ult" style="font-size:13px;padding-top:3px">—</div></div>
+  </div>
+
+  <!-- FILTROS DE PERÍODO -->
+  <div class="card">
+    <div class="card-title"><i class="ti ti-calendar-stats"></i> Filtrar por período</div>
+    <div class="periodo-atalhos">
+      <button class="per-btn" onclick="atalho('hoje',this)">Hoje</button>
+      <button class="per-btn" onclick="atalho('semana',this)">Esta semana</button>
+      <button class="per-btn on" onclick="atalho('mes',this)">Este mês</button>
+      <button class="per-btn" onclick="atalho('mes_ant',this)">Mês anterior</button>
+      <button class="per-btn" onclick="atalho('ano',this)">Este ano</button>
+      <button class="per-btn" onclick="atalho('tudo',this)">Tudo</button>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+      <div class="filtro-field"><label class="filtro-label">Data inicial</label><input type="date" id="f-ini"/></div>
+      <div class="filtro-field"><label class="filtro-label">Data final</label><input type="date" id="f-fim"/></div>
+      <button class="btn btn-primary" onclick="aplicarFiltro()"><i class="ti ti-search"></i> Filtrar</button>
+      <button class="btn" onclick="exportarCSV()"><i class="ti ti-download"></i> Exportar CSV</button>
+    </div>
+  </div>
+
+  <!-- HISTÓRICO POR VEÍCULO -->
+  <div class="card">
+    <div class="card-title"><i class="ti ti-list"></i> Registros</div>
+
+    <div class="vtabs-wrap">
+      <div class="vtabs">
+        <button class="vtab on" onclick="showVTab('todos',this)">
+          <span class="vtab-tag">Todos</span>
+          <span class="vtab-placa" id="cnt-todos">—</span>
+        </button>
+        <button class="vtab" onclick="showVTab('JJ29',this)">
+          <span class="vtab-tag">JJ29</span>
+          <span class="vtab-placa">SIV6B53</span>
+          <span class="vtab-count" id="cnt-JJ29">0</span>
+        </button>
+        <button class="vtab" onclick="showVTab('JJ30',this)">
+          <span class="vtab-tag">JJ30</span>
+          <span class="vtab-placa">RVK0J68</span>
+          <span class="vtab-count" id="cnt-JJ30">0</span>
+        </button>
+        <button class="vtab" onclick="showVTab('JJ70',this)">
+          <span class="vtab-tag">JJ70</span>
+          <span class="vtab-placa">QXO5J07</span>
+          <span class="vtab-count" id="cnt-JJ70">0</span>
+        </button>
+        <button class="vtab" onclick="showVTab('JJ71',this)">
+          <span class="vtab-tag">JJ71</span>
+          <span class="vtab-placa">SYT2C06</span>
+          <span class="vtab-count" id="cnt-JJ71">0</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="resumo-veiculo" style="display:none;margin-bottom:1rem">
+      <div class="resumo-veiculo" id="resumo-veiculo-cards"></div>
+    </div>
+
+    <div id="tbl-container">
+      <div class="loading"><i class="ti ti-loader spinning"></i> Carregando registros...</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Modal foto -->
+<div class="foto-modal" id="foto-modal" onclick="fecharModal(event)">
+  <div class="foto-modal-inner">
+    <button class="foto-close" onclick="fecharModal()"><i class="ti ti-x"></i> Fechar</button>
+    <img id="modal-img" src="" alt="Cupom"/>
+    <p class="foto-nome" id="modal-info"></p>
+  </div>
+</div>
+
+<script>
+  // ============================================================
+  //  ⚙️ CONFIGURAÇÃO — cole aqui a URL do seu Web App
+  // ============================================================
+  const API_URL = 'https://script.google.com/macros/s/AKfycbxAVjjFesEX81FGz7yg-D_1gfqj5TMfQwjZ2_Ick_jXAxdOcp4HIoMeKe_HIq3o_57f/exec';
+
+
+  // ============================================================
+  //  AUTENTICAÇÃO
+  // ============================================================
+  const SENHA_CORRETA = 'JF@2026';
+  const SESSION_KEY   = 'jfb_gestor_session';
+  const SESSION_TTL   = 8 * 60 * 60 * 1000; // 8 horas
+
+  function verificarSessao() {
+    try {
+      const s = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null');
+      if (s && s.token === btoa(SENHA_CORRETA) && (Date.now() - s.ts) < SESSION_TTL) {
+        document.getElementById('login-overlay').style.display = 'none';
+        return true;
+      }
+    } catch(e) {}
+    return false;
+  }
+
+  function fazerLogin() {
+    const senha = document.getElementById('login-senha').value;
+    const errEl = document.getElementById('login-err');
+    if (senha === SENHA_CORRETA) {
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify({ token: btoa(SENHA_CORRETA), ts: Date.now() }));
+      document.getElementById('login-overlay').style.display = 'none';
+      errEl.className = 'login-err';
+      carregarDados();
+    } else {
+      errEl.className = 'login-err show';
+      document.getElementById('login-senha').value = '';
+      document.getElementById('login-senha').focus();
+      if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
+    }
+  }
+
+  function fazerLogout() {
+    if (!confirm('Deseja sair do painel?')) return;
+    sessionStorage.removeItem(SESSION_KEY);
+    location.reload();
+  }
+
+  function toggleSenha() {
+    const inp = document.getElementById('login-senha');
+    const ico = document.getElementById('eye-icon');
+    if (inp.type === 'password') { inp.type = 'text'; ico.className = 'ti ti-eye-off'; }
+    else { inp.type = 'password'; ico.className = 'ti ti-eye'; }
+  }
+
+  verificarSessao();
+
+  // ============================================================
+  const PLACAS = {JJ29:'SIV6B53',JJ30:'RVK0J68',JJ70:'QXO5J07',JJ71:'SYT2C06'};
+  const TAGS   = ['JJ29','JJ30','JJ70','JJ71'];
+  let todosRecs = [];
+  let recsFiltrados = [];
+  let vtabAtivo = 'todos';
+
+  function fBRL(v){ return parseFloat(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}); }
+  function fData(d){ if(!d)return'—'; if(typeof d==='string'&&d.includes('-')){ const[y,m,dia]=d.split('-'); return`${dia}/${m}/${y}`; } return d; }
+  function fNome(n){ const p=(n||'').split(' '); return p.length>=2?p[0]+' '+p[p.length-1]:n; }
+  function badgeComb(c){ const cls=c==='Diesel'?'bd':c==='Gasolina'?'bg':'be'; return`<span class="badge ${cls}">${c}</span>`; }
+
+  function showPainelMsg(txt,tipo){ const el=document.getElementById('painel-msg'); el.textContent=txt; el.className='msg show '+tipo; setTimeout(()=>{el.className='msg';},4000); }
+
+  async function carregarDados() {
+    const icon = document.getElementById('refresh-icon');
+    icon.classList.add('spinning');
+    try {
+      const resp = await fetch(`${API_URL}?action=listar&limit=500`);
+      const data = await resp.json();
+      if (!data.ok) throw new Error(data.msg);
+      todosRecs = data.registros || [];
+      aplicarFiltro();
+      atualizarStatsGlobais(todosRecs);
+    } catch(e) {
+      showPainelMsg('Erro ao carregar dados: ' + e.message, 'err');
+      document.getElementById('tbl-container').innerHTML = '<div class="empty">Não foi possível carregar os registros.</div>';
+    } finally {
+      icon.classList.remove('spinning');
+    }
+  }
+
+  function atualizarStatsGlobais(recs) {
+    document.getElementById('g-total').textContent = recs.length;
+    document.getElementById('g-gasto').textContent = fBRL(recs.reduce((s,r)=>s+parseFloat(r['Valor Total']||0),0));
+    document.getElementById('g-litros').textContent = recs.reduce((s,r)=>s+parseFloat(r['Litros']||0),0).toFixed(0)+' L';
+    const u = recs[0];
+    document.getElementById('g-ult').textContent = u ? `${u['TAG']} · ${fData(u['Data'])} · ${fNome(u['Motorista'])}` : '—';
+    TAGS.forEach(tag => {
+      const n = recs.filter(r=>r['TAG']===tag).length;
+      const el = document.getElementById('cnt-'+tag);
+      if(el){ el.textContent=n; el.classList.toggle('show',n>0); }
+    });
+    document.getElementById('cnt-todos').textContent = recs.length + ' reg.';
+  }
+
+  function aplicarFiltro() {
+    const ini = document.getElementById('f-ini').value;
+    const fim = document.getElementById('f-fim').value;
+    let lista = todosRecs;
+    if(ini) lista = lista.filter(r => (r['Data']||'') >= ini);
+    if(fim) lista = lista.filter(r => (r['Data']||'') <= fim);
+    recsFiltrados = lista;
+    renderTabela();
+  }
+
+  function showVTab(v, btn) {
+    vtabAtivo = v;
+    document.querySelectorAll('.vtab').forEach(b=>b.classList.remove('on'));
+    btn.classList.add('on');
+    renderTabela();
+  }
+
+  function renderTabela() {
+    const lista = vtabAtivo==='todos' ? recsFiltrados : recsFiltrados.filter(r=>r['TAG']===vtabAtivo);
+    const resumoEl = document.getElementById('resumo-veiculo');
+    const resumoCards = document.getElementById('resumo-veiculo-cards');
+
+    if(vtabAtivo !== 'todos' && lista.length) {
+      const litros = lista.reduce((s,r)=>s+parseFloat(r['Litros']||0),0);
+      const valor  = lista.reduce((s,r)=>s+parseFloat(r['Valor Total']||0),0);
+      const kms    = lista.filter(r=>r['KM Percorrido']&&r['KM Percorrido']!=='').map(r=>parseFloat(r['KM Percorrido']||0));
+      const totalKm = kms.reduce((a,b)=>a+b,0);
+      resumoCards.innerHTML = `
+        <div class="rv-card"><div class="rv-label">Registros</div><div class="rv-value">${lista.length}</div></div>
+        <div class="rv-card"><div class="rv-label">Litros</div><div class="rv-value">${litros.toFixed(1)} L</div></div>
+        <div class="rv-card"><div class="rv-label">Total gasto</div><div class="rv-value">${fBRL(valor)}</div></div>
+        <div class="rv-card"><div class="rv-label">KM percorrido</div><div class="rv-value">${totalKm.toLocaleString('pt-BR')} km</div></div>`;
+      resumoEl.style.display = 'block';
+    } else {
+      resumoEl.style.display = 'none';
+    }
+
+    const container = document.getElementById('tbl-container');
+    if(!lista.length) {
+      container.innerHTML = '<div class="empty">Nenhum registro encontrado para o filtro selecionado.</div>';
+      return;
+    }
+
+    container.innerHTML = `
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr>
+            <th>Data</th><th>Hora</th><th>TAG / Placa</th><th>Motorista</th><th>Comb.</th>
+            <th>KM Atual</th><th>KM Perc.</th><th>Litros</th><th>R$/L</th><th>Total</th><th>Cupom</th><th>Foto</th>
+          </tr></thead>
+          <tbody>
+            ${lista.map(r => `
+              <tr>
+                <td>${fData(r['Data'])}</td>
+                <td style="color:var(--texto-ter)">${r['Hora']||'—'}</td>
+                <td><strong>${r['TAG']}</strong><br><span style="font-size:10px;color:var(--texto-ter)">${r['Placa']}</span></td>
+                <td title="${r['Motorista']}">${fNome(r['Motorista'])}</td>
+                <td>${badgeComb(r['Combustível'])}</td>
+                <td>${parseInt(r['KM Atual']||0).toLocaleString('pt-BR')}</td>
+                <td style="color:var(--texto-sec)">${r['KM Percorrido']?'+'+parseFloat(r['KM Percorrido']).toLocaleString('pt-BR')+' km':'—'}</td>
+                <td>${parseFloat(r['Litros']||0).toFixed(2)} L</td>
+                <td>${fBRL(r['Preço R$/L'])}</td>
+                <td style="font-weight:600">${fBRL(r['Valor Total'])}</td>
+                <td style="font-size:11px;color:var(--texto-ter)">${r['Nº Cupom']||'—'}</td>
+                <td>${r['Foto URL'] ? `<button class="foto-link" onclick="verFoto('${r['Foto URL'].replace(/'/g,"\\'")}','${r['TAG']} · ${fData(r['Data'])} · Cupom ${r['Nº Cupom']}')"><i class="ti ti-receipt"></i> Ver</button>` : '<span style="color:var(--texto-ter);font-size:11px">—</span>'}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>`;
+  }
+
+  function verFoto(url, info) {
+    document.getElementById('modal-img').src = url;
+    document.getElementById('modal-info').textContent = info;
+    document.getElementById('foto-modal').classList.add('open');
+  }
+  function fecharModal(e) {
+    if(!e || e.target===document.getElementById('foto-modal')) {
+      document.getElementById('foto-modal').classList.remove('open');
+    }
+  }
+
+  function exportarCSV() {
+    const lista = vtabAtivo==='todos' ? recsFiltrados : recsFiltrados.filter(r=>r['TAG']===vtabAtivo);
+    if(!lista.length) { showPainelMsg('Nenhum registro para exportar.','err'); return; }
+    const cols = ['Data','Hora','TAG','Placa','Motorista','Combustível','KM Atual','KM Percorrido','Litros','Preço R$/L','Valor Total','Nº Cupom','Foto URL','Registrado Em'];
+    const h = cols.join(';');
+    const rows = lista.map(r => cols.map(c => r[c]||'').join(';'));
+    const csv = [h,...rows].join('\n');
+    const blob = new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href=url; a.download='abastecimento_gestor.csv'; a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function atalho(tipo, btn) {
+    document.querySelectorAll('.per-btn').forEach(b=>b.classList.remove('on'));
+    btn.classList.add('on');
+    const hoje = new Date();
+    const fmt = d => d.toISOString().split('T')[0];
+    let ini, fim = fmt(hoje);
+    if(tipo==='hoje'){ ini=fmt(hoje); }
+    else if(tipo==='semana'){ const d=new Date(hoje); d.setDate(hoje.getDate()-hoje.getDay()+1); ini=fmt(d); }
+    else if(tipo==='mes'){ ini=fmt(new Date(hoje.getFullYear(),hoje.getMonth(),1)); }
+    else if(tipo==='mes_ant'){ const d=new Date(hoje.getFullYear(),hoje.getMonth()-1,1); const df=new Date(hoje.getFullYear(),hoje.getMonth(),0); ini=fmt(d); fim=fmt(df); }
+    else if(tipo==='ano'){ ini=fmt(new Date(hoje.getFullYear(),0,1)); }
+    else { ini='2000-01-01'; fim=fmt(hoje); }
+    document.getElementById('f-ini').value = ini;
+    document.getElementById('f-fim').value = fim;
+    aplicarFiltro();
+  }
+
+  // Init — carregar mês atual
+  const hoje = new Date();
+  document.getElementById('f-ini').value = new Date(hoje.getFullYear(),hoje.getMonth(),1).toISOString().split('T')[0];
+  document.getElementById('f-fim').value = hoje.toISOString().split('T')[0];
+  if (verificarSessao()) {
+    carregarDados();
+    setInterval(carregarDados, 60000);
+  } // atualiza a cada 1 minuto
+</script>
+</body>
+</html>
